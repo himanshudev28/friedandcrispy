@@ -270,15 +270,8 @@
   padding: 4%;
   filter: drop-shadow(0 7px 5px #55240733);
 }
-.dish-image[data-dish="fries"] img {
-  object-position: left center;
-  transform-origin: 5% 53%;
-  transform: scale(2.45);
-}
-.dish-image[data-dish="chicken"] img {
-  transform-origin: 50% 66%;
-  transform: scale(1.55);
-}
+.dish-image[data-dish="brand"] { background: #39180e; }
+.dish-image[data-dish="brand"] img { padding: 12%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .dish-card, .hero-order, .dish-image {

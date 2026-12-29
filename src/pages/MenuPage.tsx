@@ -116,11 +116,11 @@ const MenuPage = () => {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {filtered.map(item => (
-              <li key={item.id} className="dish-card flex min-w-0 gap-3 overflow-hidden rounded-xl border bg-card p-3 sm:flex-col sm:gap-0 sm:p-0">
-                <div className="aspect-square w-[clamp(4.5rem,24vw,7rem)] shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-[16/10] sm:w-full sm:rounded-none">
+              <li key={item.id} className="dish-card flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card">
+                <div className="aspect-[3/2] w-full shrink-0 overflow-hidden bg-muted">
                   <DishImage item={item} className="h-full w-full" />
                 </div>
-                <div className="min-w-0 flex-1 sm:p-4">
+                <div className="min-w-0 flex-1 p-4">
                   <p className="break-words text-xs font-medium text-muted-foreground">{item.category.replaceAll("_", " ")}</p>
                   <h2 className="mt-1 break-words font-display text-lg font-bold leading-snug sm:text-xl">{item.name}</h2>
                   <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">

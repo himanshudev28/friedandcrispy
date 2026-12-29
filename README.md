@@ -34,7 +34,7 @@ Run `npm run dev` and open [localhost:8080](http://localhost:8080). Restart Vite
 
 ### Menu photos
 
-Upload an item photo in `/admin/menu`. If the image URL is empty or the upload fails to load, `DishImage.tsx` matches the name and category to a representative image in `public/dishes/` or the storefront photo. These images are illustrative. Replace them with restaurant photos for accurate portions and ingredients.
+Upload an item photo in `/admin/menu`. If the image URL is empty or the upload fails to load, `DishImage.tsx` matches the name and category to a representative AI-generated photo in `public/menu/` or a cutout in `public/dishes/`. These images are illustrative. Replace them with restaurant photos for accurate portions and ingredients.
 
 ### Admin security
 
