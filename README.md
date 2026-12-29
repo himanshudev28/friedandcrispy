@@ -1,30 +1,79 @@
+<div align="center">
+
+<img src="public/flame.svg" width="64" alt="Fried & Crispy logo">
+
 # Fried & Crispy
 
-[Open the storefront](https://friedandcrispy.vercel.app/) · [Browse the menu](https://friedandcrispy.vercel.app/menu) · [Track an order](https://friedandcrispy.vercel.app/track)
+**Modern restaurant storefront, menu ordering, live order tracking, and staff POS for Gorakhpur.**
 
-Fried & Crispy is a restaurant storefront for Gorakhpur. Customers can filter the menu, add items to a cart, place an order and check its status with an order number. Staff pages cover menu management, incoming orders, sales and point of sale.
+[![Live Storefront](https://img.shields.io/badge/Live_Demo-friedandcrispy.vercel.app-E85D04?style=for-the-badge&logo=vercel&logoColor=white)](https://friedandcrispy.vercel.app/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?style=for-the-badge&logo=supabase&logoColor=black)](https://supabase.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-![Fried chicken, burgers and fries](public/hero-bg.jpg)
+[Storefront](https://friedandcrispy.vercel.app/) · [Browse Menu](https://friedandcrispy.vercel.app/menu) · [Track Order](https://friedandcrispy.vercel.app/track) · [Architecture](#architecture) · [Run Locally](#run-locally)
 
-## Run locally
+<br>
 
-Use Node.js 22 and npm. From the project root, run `npm install`. The existing npm lockfile predates several dependencies, so a clean `npm ci` may fail.
+<img src="public/hero-bg.jpg" width="820" alt="Fried chicken, burgers and fries">
 
-Create a git-ignored `.env.local` for your own Supabase project.
+</div>
+
+---
+
+## Features at a Glance
+
+| Experience | What it includes |
+| :--- | :--- |
+| **Customer Storefront** | Featured dishes, category filters, instant search, persistent cart, and checkout |
+| **Order Tracking** | Live status lookup by order number at `/track` |
+| **Menu Management** | Staff uploads and category curation at `/admin/menu` (prioritizes `menu-images/replacements/`) |
+| **Operations & POS** | Incoming orders, sales summaries, and point-of-sale staff screens |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    C["Customer Browser"] --> V["React + Vite SPA (Vercel)"]
+    S["Staff Admin / POS"] --> V
+    V --> SB["Supabase (Postgres + Storage)"]
+    SB --> DB["Orders & Menu Tables"]
+    SB --> ST["menu-images Bucket"]
+```
+
+## Run Locally
+
+Use **Node.js 22** and **npm**.
+
+```bash
+git clone https://github.com/himanshudev28/friedandcrispy.git
+cd friedandcrispy
+npm install
+```
+
+> **Note:** The existing npm lockfile predates several dependencies, so a clean `npm ci` may fail. Use `npm install`.
+
+Create a git-ignored `.env.local` for your own Supabase project:
 
 ```dotenv
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
-Only use a publishable key in the browser. For a new database, review and apply the SQL files under `supabase/migrations` in timestamp order. Add categories and menu items to populate the storefront.
+Only use a publishable key in the browser. For a new database, review and apply the SQL files under `supabase/migrations/` in timestamp order, then run:
 
-Run `npm run dev` and open [localhost:8080](http://localhost:8080). Restart Vite after changing environment variables.
+```bash
+npm run dev   # http://localhost:8080
+```
 
-## Where to make changes
+Restart Vite after changing environment variables.
+
+<details>
+<summary><b>Where to make changes (source map)</b></summary>
 
 | Area | Location |
-| --- | --- |
+| :--- | :--- |
 | Homepage and featured dishes | `src/pages/Index.tsx` |
 | Menu, search and cart | `src/pages/MenuPage.tsx` and `src/components/menu/` |
 | Order lookup | `src/pages/TrackOrder.tsx` |
@@ -32,19 +81,29 @@ Run `npm run dev` and open [localhost:8080](http://localhost:8080). Restart Vite
 | Typography, colors and motion | `src/index.css` and `tailwind.config.ts` |
 | Favicon and fonts | `public/flame.svg` and `public/fonts/` |
 
-### Menu photos
+**Menu photos:** For matched dishes, the storefront displays the illustrative AI photos in `public/menu/` ahead of legacy uploads. To replace a photo, upload it in `/admin/menu` — the app saves new uploads under `menu-images/replacements/` and gives them priority.
 
-For matched dishes, the storefront displays the illustrative AI photos in `public/menu/` ahead of legacy uploads. To replace a photo, upload it in `/admin/menu`. The app saves new uploads under `menu-images/replacements/` and gives them priority. Dishes without a matching photo retain their existing uploads.
+</details>
 
-### Admin security
+<details>
+<summary><b>Test, build & Vercel deployment</b></summary>
 
-The current `/admin` login is a demo. The browser contains the credential check and stores a local flag. Anyone can inspect the client bundle. Before handling real orders, replace this with server-verified authentication, enforce staff permissions in Supabase policies and rotate any exposed credentials.
+- `npm test` — Vitest and React Testing Library tests
+- `npm run lint` — ESLint checks
+- `npm run build` — production bundle in `dist/`
+- `npm run preview` — serve built files locally
 
-## Test and deploy
+On Vercel, configure the two public environment variables above, select the **Vite** preset, and publish `dist/`. The rewrite in `vercel.json` supports direct links to React Router pages.
 
-- `npm test` runs Vitest and React Testing Library tests.
-- `npm run lint` checks the source with ESLint.
-- `npm run build` creates the production bundle in `dist/`.
-- `npm run preview` serves the built files locally.
+</details>
 
-On Vercel, configure the two public environment variables above, use the Vite preset and publish `dist/`. The rewrite in `vercel.json` supports direct links to React Router pages. Verify the menu, cart and order lookup against a test database before accepting orders.
+> [!WARNING]
+> **Admin security:** The current `/admin` login is a demo — the credential check runs in the browser and stores a local flag. Before handling real orders, replace it with server-verified authentication, enforce staff permissions in Supabase policies, and rotate any exposed credentials.
+
+---
+
+<div align="center">
+
+Built by **[Himanshu Singh](https://github.com/himanshudev28)** · Star the repo if you find it useful
+
+</div>
