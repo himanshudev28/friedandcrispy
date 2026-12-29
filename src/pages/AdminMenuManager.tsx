@@ -38,7 +38,7 @@ const AdminMenuManager = () => {
 
   const uploadImage = async (file: File): Promise<string> => {
     const ext = file.name.split(".").pop();
-    const path = `${Date.now()}.${ext}`;
+    const path = `replacements/${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("menu-images").upload(path, file);
     if (error) throw error;
     const { data } = supabase.storage.from("menu-images").getPublicUrl(path);
@@ -62,6 +62,7 @@ const AdminMenuManager = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["menu"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-menu"] });
       toast.success(editItem ? "Item updated" : "Item added");
       closeDialog();
     },
@@ -75,6 +76,7 @@ const AdminMenuManager = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["menu"] });
+      queryClient.invalidateQueries({ queryKey: ["featured-menu"] });
       toast.success("Item deleted");
     },
   });

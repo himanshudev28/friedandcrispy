@@ -34,7 +34,7 @@ Run `npm run dev` and open [localhost:8080](http://localhost:8080). Restart Vite
 
 ### Menu photos
 
-Upload an item photo in `/admin/menu`. If the image URL is empty or the upload fails to load, `DishImage.tsx` matches the name and category to a representative AI-generated photo in `public/menu/` or a cutout in `public/dishes/`. These images are illustrative. Replace them with restaurant photos for accurate portions and ingredients.
+For matched dishes, the storefront displays the illustrative AI photos in `public/menu/` ahead of legacy uploads. To replace a photo, upload it in `/admin/menu`. The app saves new uploads under `menu-images/replacements/` and gives them priority. Dishes without a matching photo retain their existing uploads.
 
 ### Admin security
 
