@@ -96,7 +96,7 @@ const CartDrawer = ({ cart, onUpdateQty, onRemove, onClear }: CartDrawerProps) =
     <>
       <Sheet>
         <SheetTrigger asChild>
-          <Button className="fixed bottom-6 right-6 z-50 rounded-full h-14 w-14 shadow-lg font-body" size="icon">
+          <Button className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 h-14 w-14 rounded-full shadow-lg" aria-label={`Open cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`} size="icon">
             <ShoppingCart className="h-6 w-6" />
             {itemCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-accent text-accent-foreground text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
@@ -105,7 +105,7 @@ const CartDrawer = ({ cart, onUpdateQty, onRemove, onClear }: CartDrawerProps) =
             )}
           </Button>
         </SheetTrigger>
-        <SheetContent className="w-full sm:max-w-md flex flex-col">
+        <SheetContent className="flex w-full flex-col px-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md sm:px-6">
           <SheetHeader>
             <SheetTitle className="font-display">Your Cart ({itemCount})</SheetTitle>
           </SheetHeader>
@@ -116,31 +116,31 @@ const CartDrawer = ({ cart, onUpdateQty, onRemove, onClear }: CartDrawerProps) =
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-auto space-y-3 py-4">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto py-4">
                 {cart.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 bg-muted/50 rounded-lg p-3">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm font-body truncate">{item.name}</p>
+                  <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-lg bg-muted/50 p-2.5">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold">{item.name}</p>
                       <p className="text-xs text-muted-foreground font-body">₹{item.price.toFixed(2)} each</p>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => onUpdateQty(item.id, -1)}>
+                    <div className="col-start-1 row-start-2 flex items-center gap-1">
+                      <Button variant="outline" size="icon" className="h-11 w-11" aria-label={`Decrease ${item.name} quantity`} onClick={() => onUpdateQty(item.id, -1)}>
                         <Minus className="h-3 w-3" />
                       </Button>
                       <span className="w-6 text-center text-sm font-bold font-body">{item.quantity}</span>
-                      <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => onUpdateQty(item.id, 1)}>
+                      <Button variant="outline" size="icon" className="h-11 w-11" aria-label={`Increase ${item.name} quantity`} onClick={() => onUpdateQty(item.id, 1)}>
                         <Plus className="h-3 w-3" />
                       </Button>
                     </div>
-                    <p className="font-bold text-sm font-body w-14 text-right">₹{(item.price * item.quantity).toFixed(0)}</p>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => onRemove(item.id)}>
+                    <p className="col-start-2 row-start-1 text-right text-sm font-bold tabular-nums">₹{(item.price * item.quantity).toFixed(2)}</p>
+                    <Button variant="ghost" size="icon" className="col-start-2 row-start-2 h-11 w-11 justify-self-end text-destructive" aria-label={`Remove ${item.name}`} onClick={() => onRemove(item.id)}>
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
                 ))}
               </div>
 
-              <div className="border-t pt-4 space-y-3">
+              <div className="shrink-0 space-y-3 border-t pt-4">
                 <div className="flex justify-between text-lg font-bold font-body">
                   <span>Total</span>
                   <span>₹{total.toFixed(2)}</span>
@@ -160,16 +160,16 @@ const CartDrawer = ({ cart, onUpdateQty, onRemove, onClear }: CartDrawerProps) =
       </Sheet>
 
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-lg px-4 sm:max-w-md sm:px-6">
           <DialogHeader>
             <DialogTitle className="font-display">Complete Your Order</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="bg-muted/50 rounded-lg p-3 space-y-1 text-sm font-body">
               {cart.map(c => (
-                <div key={c.id} className="flex justify-between">
-                  <span>{c.name} x{c.quantity}</span>
-                  <span>₹{(c.price * c.quantity).toFixed(0)}</span>
+                <div key={c.id} className="flex justify-between gap-2">
+                  <span className="min-w-0 break-words">{c.name} × {c.quantity}</span>
+                  <span className="shrink-0">₹{(c.price * c.quantity).toFixed(2)}</span>
                 </div>
               ))}
               <Separator className="my-2" />
@@ -181,16 +181,16 @@ const CartDrawer = ({ cart, onUpdateQty, onRemove, onClear }: CartDrawerProps) =
 
             <div className="space-y-3">
               <div>
-                <Label className="font-body">Name *</Label>
-                <Input value={details.name} onChange={e => setDetails(d => ({ ...d, name: e.target.value }))} placeholder="Your name" className="font-body" />
+                <Label htmlFor="order-name" className="font-body">Name *</Label>
+                <Input id="order-name" autoComplete="name" value={details.name} onChange={e => setDetails(d => ({ ...d, name: e.target.value }))} placeholder="Your name" className="font-body text-base" />
               </div>
               <div>
-                <Label className="font-body">Phone *</Label>
-                <Input value={details.phone} onChange={e => setDetails(d => ({ ...d, phone: e.target.value }))} placeholder="10-digit phone number" type="tel" className="font-body" />
+                <Label htmlFor="order-phone" className="font-body">Phone *</Label>
+                <Input id="order-phone" autoComplete="tel" value={details.phone} onChange={e => setDetails(d => ({ ...d, phone: e.target.value }))} placeholder="10-digit phone number" type="tel" className="font-body text-base" />
               </div>
               <div>
-                <Label className="font-body">Address {details.orderType === "Delivery" ? "*" : ""}</Label>
-                <Input value={details.address} onChange={e => setDetails(d => ({ ...d, address: e.target.value }))} placeholder="Delivery address" className="font-body" />
+                <Label htmlFor="order-address" className="font-body">Address {details.orderType === "Delivery" ? "*" : ""}</Label>
+                <Input id="order-address" autoComplete="street-address" value={details.address} onChange={e => setDetails(d => ({ ...d, address: e.target.value }))} placeholder="Delivery address" className="font-body text-base" />
               </div>
 
               <div>
@@ -222,7 +222,7 @@ const CartDrawer = ({ cart, onUpdateQty, onRemove, onClear }: CartDrawerProps) =
               </div>
             </div>
 
-            <Button className="w-full font-body" size="lg" onClick={placeOrder} disabled={submitting}>
+            <Button className="h-auto min-h-11 w-full whitespace-normal px-3 py-2.5" size="lg" onClick={placeOrder} disabled={submitting}>
               <Send className="h-4 w-4 mr-2" /> {submitting ? "Placing Order..." : "Send Order to WhatsApp"}
             </Button>
           </div>

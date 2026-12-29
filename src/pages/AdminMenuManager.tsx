@@ -1,3 +1,4 @@
+import DishImage from "@/components/DishImage";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -182,13 +183,7 @@ const AdminMenuManager = () => {
                   {items.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>
-                        {item.image_url ? (
-                          <img src={item.image_url} alt={item.name} className="h-10 w-10 rounded-lg object-cover" />
-                        ) : (
-                          <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                            <UtensilsCrossed className="h-4 w-4 text-muted-foreground" />
-                          </div>
-                        )}
+                        <DishImage item={item} className="h-10 w-10 rounded-lg" />
                       </TableCell>
                       <TableCell className="font-semibold font-body">{item.name}</TableCell>
                       <TableCell><span className="text-xs bg-secondary px-2 py-1 rounded-full font-body">{item.category}</span></TableCell>

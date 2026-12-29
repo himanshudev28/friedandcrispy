@@ -1,144 +1,50 @@
-# 🍗 Fried & Crispy
+# Fried & Crispy
 
-A modern restaurant management and food ordering platform built with React, TypeScript, Tailwind CSS, and Supabase. The application helps restaurants efficiently manage orders, payments, and business operations through an intuitive and responsive dashboard.
+[Open the storefront](https://friedandcrispy.vercel.app/) · [Browse the menu](https://friedandcrispy.vercel.app/menu) · [Track an order](https://friedandcrispy.vercel.app/track)
 
-## 🌐 Live Demo
+Fried & Crispy is a restaurant storefront for Gorakhpur. Customers can filter the menu, add items to a cart, place an order and check its status with an order number. Staff pages cover menu management, incoming orders, sales and point of sale.
 
-https://friedandcrispy.vercel.app/
+![Fried chicken, burgers and fries](public/hero-bg.jpg)
 
----
+## Run locally
 
-## 📖 Overview
+Use Node.js 22 and npm. From the project root, run `npm install`. The existing npm lockfile predates several dependencies, so a clean `npm ci` may fail.
 
-Fried & Crispy is a full-stack restaurant management solution designed to streamline restaurant operations and improve customer experience. The platform provides a clean and responsive interface for managing orders, tracking payments, and monitoring business performance.
+Create a git-ignored `.env.local` for your own Supabase project.
 
----
-
-## ✨ Features
-
-### Customer Features
-- Browse menu items
-- View product details
-- Responsive mobile-friendly interface
-- Smooth ordering experience
-
-### Admin Features
-- Restaurant dashboard
-- Order management system
-- Payment tracking and filtering
-- Menu management
-- Business insights and analytics
-
-### General Features
-- Modern UI/UX
-- Fully responsive design
-- Secure authentication
-- Fast performance
-- Cross-platform compatibility
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-- React.js
-- TypeScript
-- Tailwind CSS
-- Vite
-
-### Backend & Database
-- Supabase
-- PostgreSQL
-
-### Deployment
-- Vercel
-
-### Version Control
-- Git
-- GitHub
-
----
-
-## 📂 Project Structure
-
-```bash
-src/
-├── components/
-├── pages/
-├── hooks/
-├── services/
-├── utils/
-├── assets/
-└── App.tsx
+```dotenv
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
 
----
+Only use a publishable key in the browser. For a new database, review and apply the SQL files under `supabase/migrations` in timestamp order. Add categories and menu items to populate the storefront.
 
-## 🚀 Getting Started
+Run `npm run dev` and open [localhost:8080](http://localhost:8080). Restart Vite after changing environment variables.
 
-### Clone the Repository
+## Where to make changes
 
-```bash
-git clone https://github.com/DarkDevil-x/friedandcrispy.git
-```
+| Area | Location |
+| --- | --- |
+| Homepage and featured dishes | `src/pages/Index.tsx` |
+| Menu, search and cart | `src/pages/MenuPage.tsx` and `src/components/menu/` |
+| Order lookup | `src/pages/TrackOrder.tsx` |
+| Routes and staff screens | `src/App.tsx` and `src/pages/Admin*.tsx` |
+| Typography, colors and motion | `src/index.css` and `tailwind.config.ts` |
+| Favicon and fonts | `public/flame.svg` and `public/fonts/` |
 
-### Navigate to the Project
+### Menu photos
 
-```bash
-cd friedandcrispy
-```
+Upload an item photo in `/admin/menu`. If the image URL is empty or the upload fails to load, `DishImage.tsx` matches the name and category to a representative image in `public/dishes/` or the storefront photo. These images are illustrative. Replace them with restaurant photos for accurate portions and ingredients.
 
-### Install Dependencies
+### Admin security
 
-```bash
-npm install
-```
+The current `/admin` login is a demo. The browser contains the credential check and stores a local flag. Anyone can inspect the client bundle. Before handling real orders, replace this with server-verified authentication, enforce staff permissions in Supabase policies and rotate any exposed credentials.
 
-### Start Development Server
+## Test and deploy
 
-```bash
-npm run dev
-```
+- `npm test` runs Vitest and React Testing Library tests.
+- `npm run lint` checks the source with ESLint.
+- `npm run build` creates the production bundle in `dist/`.
+- `npm run preview` serves the built files locally.
 
-### Build for Production
-
-```bash
-npm run build
-```
-
----
-
-## 🎯 Key Highlights
-
-- Full-stack restaurant management platform
-- Mobile-first responsive design
-- Real-world business workflow implementation
-- Scalable architecture using modern technologies
-- Optimized user experience and performance
-
----
-
-## 🔮 Future Enhancements
-
-- Online payment gateway integration
-- Inventory management system
-- Push notifications
-- Customer loyalty program
-- Advanced analytics dashboard
-- Multi-restaurant support
-
----
-
-## 👨‍💻 Author
-
-**Himanshu Singh**
-
-- GitHub: https://github.com/DarkDevil-x
-
----
-
-## ⭐ Support
-
-If you found this project helpful, consider giving it a star on GitHub.
-
-⭐ Star this repository to support the project!
+On Vercel, configure the two public environment variables above, use the Vite preset and publish `dist/`. The rewrite in `vercel.json` supports direct links to React Router pages. Verify the menu, cart and order lookup against a test database before accepting orders.

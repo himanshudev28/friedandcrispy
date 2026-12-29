@@ -1,132 +1,141 @@
-import { useState } from "react";
+import DishImage from "@/components/DishImage";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { MenuItem, CartItem } from "@/types/menu";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { UtensilsCrossed, Search, ArrowLeft, Plus } from "lucide-react";
+import { Search, ArrowLeft, Plus } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { motion } from "framer-motion";
 import { toast } from "sonner";
 import CartDrawer from "@/components/menu/CartDrawer";
 import ReviewSection from "@/components/menu/ReviewSection";
 
 const MenuPage = () => {
-  const [searchParams] = useSearchParams();
-  const initialCategory = searchParams.get("category") || "All";
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedCategory = searchParams.get("category");
+  const search = searchParams.get("search") ?? "";
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  const { data: items = [], isLoading } = useQuery({
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const { data: items = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["menu"],
     queryFn: async () => {
-      const { data } = await supabase.from("menu").select("*").order("created_at", { ascending: false });
-      return (data as MenuItem[]) || [];
+      const { data, error } = await supabase.from("menu").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data || []) as MenuItem[];
     },
   });
 
-  const categories = ["All", ...Array.from(new Set(items.map((i) => i.category)))];
+  const categories = [...new Set(items.map(item => item.category))];
+  if (selectedCategory && !categories.includes(selectedCategory)) categories.unshift(selectedCategory);
 
-  const filtered = items.filter((item) => {
-    const matchCat = selectedCategory === "All" || item.category === selectedCategory;
-    const matchSearch = item.name.toLowerCase().includes(search.toLowerCase());
-    return matchCat && matchSearch;
-  });
+  const searchTerm = search.trim().toLowerCase();
+  const filtered = items.filter(item =>
+    (!selectedCategory || item.category === selectedCategory) && item.name.toLowerCase().includes(searchTerm)
+  );
+
+  function updateFilter(key: "category" | "search", value: string | null, replace = false) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next, { replace });
+  }
 
   const addToCart = (item: MenuItem) => {
-    setCart((prev) => {
-      const existing = prev.find((c) => c.id === item.id);
-      if (existing) return prev.map((c) => (c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c));
+    setCart(prev => {
+      if (prev.some(line => line.id === item.id)) {
+        return prev.map(line => line.id === item.id ? { ...line, quantity: line.quantity + 1 } : line);
+      }
       return [...prev, { ...item, quantity: 1 }];
     });
     toast.success(`${item.name} added to cart`);
   };
 
   const updateQty = (id: string, delta: number) => {
-    setCart((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, quantity: Math.max(0, c.quantity + delta) } : c)).filter((c) => c.quantity > 0)
-    );
+    setCart(prev => prev.map(line => line.id === id ? { ...line, quantity: line.quantity + delta } : line)
+      .filter(line => line.quantity > 0));
   };
 
-  const removeFromCart = (id: string) => setCart((prev) => prev.filter((c) => c.id !== id));
+  const removeFromCart = (id: string) => setCart(prev => prev.filter(line => line.id !== id));
   const clearCart = () => setCart([]);
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
-        <div className="container mx-auto flex items-center justify-between h-16 px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <ArrowLeft className="h-5 w-5" />
-            <UtensilsCrossed className="h-6 w-6 text-primary" />
-            <span className="text-xl font-display font-bold">Fried&Crispy</span>
+      <nav className="sticky top-0 z-40 border-b bg-background" aria-label="Menu navigation">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap font-stamp text-xs tracking-tight sm:gap-2 sm:text-lg">
+            <ArrowLeft className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" /> Fried &amp; Crispy
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-1 sm:gap-3">
+            <Link to="/track" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-xs font-semibold hover:bg-muted sm:px-3 sm:text-sm">Track order</Link>
+            <ThemeToggle />
+          </div>
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-8 pb-24">
-        <h1 className="text-4xl font-display font-bold mb-2">Our Menu</h1>
-        <p className="text-muted-foreground font-body mb-8">Discover flavors crafted with passion</p>
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+        <h1 className="font-mega text-[clamp(2.5rem,8vw,4.5rem)]">Our menu</h1>
 
-        <div className="flex flex-col sm:flex-row gap-4 mb-8">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search items..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 font-body" />
+        <div className="mb-6 mt-5 space-y-3 sm:mb-8">
+          <div className="relative max-w-lg">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input aria-label="Search menu" placeholder="Search menu" value={search} onChange={event => updateFilter("search", event.target.value, true)} className="h-12 rounded-lg bg-card pl-10 text-base" />
           </div>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <Button key={cat} variant={selectedCategory === cat ? "default" : "outline"} size="sm" className="rounded-full font-body"
-                onClick={() => setSelectedCategory(cat)}>
-                {cat}
-              </Button>
-            ))}
-          </div>
+          {categories.length > 0 && (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Menu categories">
+              {[null, ...categories].map(category => (
+                <Button key={category ?? "__all"} variant={selectedCategory === category ? "default" : "outline"} size="sm"
+                  aria-pressed={selectedCategory === category} className="h-auto min-h-11 max-w-full whitespace-normal break-words rounded-full px-3"
+                  onClick={() => updateFilter("category", category)}>
+                  {category?.replaceAll("_", " ") ?? "All"}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="rounded-xl bg-muted animate-pulse aspect-[4/5]" />
-            ))}
+          <p className="py-6 text-muted-foreground" role="status">Loading menu…</p>
+        ) : isError ? (
+          <div className="rounded-xl border bg-card p-5" role="alert">
+            <p>We couldn’t load the menu.</p>
+            <Button className="mt-3 min-h-11" variant="outline" onClick={() => refetch()}>Try again</Button>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-20">
-            <UtensilsCrossed className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <p className="text-lg text-muted-foreground font-body">No items found</p>
+          <div className="rounded-xl border bg-card p-5">
+            <p className="font-medium">No matching menu items.</p>
+            {(selectedCategory || search) && (
+              <Button className="mt-3 min-h-11" variant="outline" onClick={() => setSearchParams({})}>Clear filters</Button>
+            )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filtered.map((item, i) => (
-              <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                className="card-glow rounded-xl bg-card border overflow-hidden group">
-
-                {item.image_url ? (
-                  <div className="aspect-video overflow-hidden">
-                    <img src={item.image_url} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                  </div>
-                ) : (
-                  <div className="aspect-video bg-muted flex items-center justify-center">
-                    <UtensilsCrossed className="h-10 w-10 text-muted-foreground" />
-                  </div>
-                )}
-                <div className="p-4">
-                  <span className="text-xs font-semibold text-primary uppercase tracking-wider font-body">{item.category}</span>
-                  <h3 className="font-display font-semibold text-lg mt-1">{item.name}</h3>
-                  <div className="flex items-center justify-between mt-2">
-                    <p className="text-xl font-bold text-primary font-body">₹{item.price.toFixed(2)}</p>
-                    <Button size="sm" className="rounded-full font-body" onClick={() => addToCart(item)}>
-                      <Plus className="h-4 w-4 mr-1" /> Add
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {filtered.map(item => (
+              <li key={item.id} className="dish-card flex min-w-0 gap-3 overflow-hidden rounded-xl border bg-card p-3 sm:flex-col sm:gap-0 sm:p-0">
+                <div className="aspect-square w-[clamp(4.5rem,24vw,7rem)] shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-[16/10] sm:w-full sm:rounded-none">
+                  <DishImage item={item} className="h-full w-full" />
+                </div>
+                <div className="min-w-0 flex-1 sm:p-4">
+                  <p className="break-words text-xs font-medium text-muted-foreground">{item.category.replaceAll("_", " ")}</p>
+                  <h2 className="mt-1 break-words font-display text-lg font-bold leading-snug sm:text-xl">{item.name}</h2>
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <p className="font-bold tabular-nums text-primary">₹{Number(item.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</p>
+                    <Button size="sm" aria-label={`Add ${item.name} to cart`} className="min-h-11 rounded-full px-3" onClick={() => addToCart(item)}>
+                      <Plus className="mr-1 h-4 w-4" aria-hidden="true" /> Add
                     </Button>
                   </div>
                   <ReviewSection menuItemId={item.id} itemName={item.name} />
                 </div>
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </div>
+      </main>
 
       <CartDrawer cart={cart} onUpdateQty={updateQty} onRemove={removeFromCart} onClear={clearCart} />
     </div>

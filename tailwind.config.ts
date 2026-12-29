@@ -12,8 +12,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Playfair Display"', 'serif'],
-        body: ['Inter', 'sans-serif'],
+        display: ['Gabarito', 'sans-serif'],
+        body: ['"Instrument Sans"', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

@@ -79,14 +79,14 @@ const ReviewSection = ({ menuItemId, itemName }: ReviewSectionProps) => {
         </span>
       </div>
 
-      <div className="flex gap-2 mt-2">
+      <div className="mt-2 flex flex-wrap gap-1.5">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button variant="outline" size="sm" className="text-xs rounded-full font-body">
-              ⭐ Add Review
+            <Button variant="outline" size="sm" className="min-h-11 rounded-full text-xs font-body">
+              Add review
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg">
             <DialogHeader>
               <DialogTitle className="font-display">Review {itemName}</DialogTitle>
             </DialogHeader>
@@ -111,7 +111,7 @@ const ReviewSection = ({ menuItemId, itemName }: ReviewSectionProps) => {
         </Dialog>
 
         {reviews.length > 0 && (
-          <Button variant="ghost" size="sm" className="text-xs rounded-full font-body" onClick={() => setShowReviews(!showReviews)}>
+          <Button variant="ghost" size="sm" className="min-h-11 rounded-full text-xs font-body" onClick={() => setShowReviews(!showReviews)}>
             <MessageSquare className="h-3 w-3 mr-1" />
             {showReviews ? "Hide" : "View"} Reviews
           </Button>

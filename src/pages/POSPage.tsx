@@ -1,3 +1,4 @@
+import DishImage from "@/components/DishImage";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -217,19 +218,7 @@ const POSPage = () => {
                 onClick={() => addToCart(item)}
                 className="bg-card border rounded-xl p-3 text-left hover:border-primary/50 hover:shadow-md transition-all group"
               >
-                {item.image_url ? (
-                  <div className="aspect-square rounded-lg overflow-hidden mb-2">
-                    <img
-                      src={item.image_url}
-                      alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    />
-                  </div>
-                ) : (
-                  <div className="aspect-square rounded-lg bg-muted flex items-center justify-center mb-2">
-                    <UtensilsCrossed className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                )}
+                <DishImage item={item} className="aspect-square rounded-lg mb-2" />
                 <p className="font-semibold text-sm font-body truncate">{item.name}</p>
                 <p className="text-primary font-bold font-body">₹{item.price.toFixed(2)}</p>
               </button>

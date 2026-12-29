@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Search, Package, UtensilsCrossed } from "lucide-react";
+import { ArrowLeft, Search, Package } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
 
@@ -71,33 +71,39 @@ const TrackOrder = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
-        <div className="container mx-auto flex items-center justify-between h-16 px-4">
-          <Link to="/" className="flex items-center gap-2">
-            <ArrowLeft className="h-5 w-5" />
-            <UtensilsCrossed className="h-6 w-6 text-primary" />
-            <span className="text-xl font-display font-bold">Fried&Crispy</span>
+      <nav className="sticky top-0 z-40 border-b bg-background">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-stamp tracking-tight sm:text-lg">
+            <ArrowLeft className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" /> Fried &amp; Crispy
           </Link>
           <ThemeToggle />
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-12 max-w-lg">
-        <h1 className="text-3xl font-display font-bold text-center mb-2">Track Your Order</h1>
-        <p className="text-muted-foreground text-center font-body mb-8">Enter your Order ID to check status</p>
+      <main className="mx-auto max-w-lg px-4 py-8 sm:px-6 sm:py-12">
+        <h1 className="mb-3 font-mega text-[clamp(2rem,8vw,3.5rem)]">Track your order</h1>
+        <p className="mb-5 text-base leading-relaxed text-muted-foreground">Enter the order ID from your confirmation.</p>
 
-        <div className="flex gap-2 mb-8">
-          <Input
-            value={orderId}
-            onChange={(e) => setOrderId(e.target.value.toUpperCase())}
-            placeholder="ORD-12345"
-            className="font-body text-lg"
-            onKeyDown={(e) => e.key === "Enter" && handleTrack()}
-          />
-          <Button onClick={handleTrack} disabled={loading} className="font-body">
-            <Search className="h-4 w-4 mr-2" /> Track
+        <form className="mb-8 flex items-end gap-2" onSubmit={event => {
+          event.preventDefault();
+          handleTrack();
+        }}>
+          <div className="min-w-0 flex-1">
+            <label htmlFor="tracking-order-id" className="mb-1.5 block text-sm font-semibold">Order ID</label>
+            <Input
+              id="tracking-order-id"
+              value={orderId}
+              onChange={(e) => setOrderId(e.target.value.toUpperCase())}
+              placeholder="ORD-12345"
+              className="h-12 text-base"
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
+          </div>
+          <Button type="submit" disabled={loading || !orderId.trim()} className="h-12 shrink-0">
+            <Search className="h-4 w-4" aria-hidden="true" /> Track
           </Button>
-        </div>
+        </form>
 
         {loading && (
           <div className="h-48 rounded-xl bg-muted animate-pulse" />
@@ -115,9 +121,9 @@ const TrackOrder = () => {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Card>
               <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="font-display text-lg">Order {order.order_id}</CardTitle>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <CardTitle className="break-words font-body text-lg font-semibold leading-snug">Order {order.order_id}</CardTitle>
                     <p className="text-sm text-muted-foreground font-body mt-1">
                       {new Date(order.created_at).toLocaleString("en-IN")}
                     </p>
@@ -130,9 +136,9 @@ const TrackOrder = () => {
               <CardContent className="space-y-4">
                 <div className="bg-muted/50 rounded-lg p-3 space-y-1 text-sm font-body">
                   {(order.items as OrderItem[]).map((item, i) => (
-                    <div key={i} className="flex justify-between">
-                      <span>{item.name} x{item.quantity}</span>
-                      <span>₹{(item.price * item.quantity).toFixed(0)}</span>
+                    <div key={i} className="flex justify-between gap-2">
+                      <span className="min-w-0 break-words">{item.name} × {item.quantity}</span>
+                      <span className="shrink-0 tabular-nums">₹{(item.price * item.quantity).toFixed(2)}</span>
                     </div>
                   ))}
                   <Separator className="my-2" />
@@ -142,7 +148,7 @@ const TrackOrder = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-sm font-body">
+                <div className="grid grid-cols-2 gap-3 break-words text-sm font-body">
                   <div>
                     <p className="text-muted-foreground">Customer</p>
                     <p className="font-medium">{order.customer_name}</p>
@@ -164,14 +170,14 @@ const TrackOrder = () => {
                 {/* Status Timeline */}
                 <div className="pt-2">
                   <p className="text-sm font-semibold font-body mb-3">Order Status</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
                     {["pending", "accepted", "completed"].map((step, i) => {
                       const steps = ["pending", "accepted", "completed"];
                       const currentIdx = steps.indexOf(order.status);
                       const isActive = i <= currentIdx && order.status !== "rejected";
                       const isRejected = order.status === "rejected";
                       return (
-                        <div key={step} className="flex items-center gap-2 flex-1">
+                        <div key={step} className="flex items-center gap-1.5">
                           <div className={`h-3 w-3 rounded-full ${isRejected ? "bg-destructive/30" : isActive ? "bg-primary" : "bg-muted-foreground/20"}`} />
                           <span className={`text-xs font-body capitalize ${isActive && !isRejected ? "text-primary font-semibold" : "text-muted-foreground"}`}>
                             {step}
@@ -188,7 +194,7 @@ const TrackOrder = () => {
             </Card>
           </motion.div>
         )}
-      </div>
+      </main>
     </div>
   );
 };
