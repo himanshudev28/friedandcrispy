@@ -290,7 +290,7 @@
     .dish-card:hover .dish-image { transform: scale(1.035); }
   }
   @supports (animation-timeline: view()) and (animation-range: entry 0% entry 35%) {
-    .dish-card, #menu-heading {
+    main:not(.storefront) .dish-card {
       animation: dish-arrival linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;

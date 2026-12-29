@@ -1,0 +1,126 @@
+.storefront { overflow: clip; }
+.home-wrap {
+  width: min(100% - 2.5rem, 1216px);
+  margin-inline: auto;
+  padding-block: clamp(3.5rem, 7vw, 7rem);
+}
+.home-title { font-size: clamp(2.3rem, 5vw, 4.5rem); }
+.craving-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 28px);
+  margin-top: 2rem;
+}
+.craving {
+  position: relative;
+  display: block;
+  aspect-ratio: 5/6;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 26px -14px #34150155;
+}
+.craving:nth-child(2) .dish-image {
+  background: #ffbd39;
+  padding-bottom: 12%;
+}
+.craving-name {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30% 6% 6%;
+  font-size: clamp(1.2rem, 2.25vw, 2rem);
+  color: #fff6e2;
+  background: linear-gradient(transparent, #210b04ed);
+}
+.craving-name svg {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  padding: .25em;
+  background: #fff6e2;
+  color: #210b04;
+}
+.craving:hover svg { background: #ffbd39; }
+.food-strip {
+  background: #ffbc39;
+  color: #341207;
+  overflow: hidden;
+  white-space: pre;
+  padding-block: 1rem;
+  font-size: clamp(1.5rem, 3.5vw, 4rem);
+  line-height: 1;
+}
+.order-spotlight {
+  background: #ae2118;
+  color: #fff5dd;
+  overflow: hidden;
+}
+.order-spotlight .home-wrap, .order-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+.order-spotlight h2 {
+  font-size: clamp(2.5rem, 6.1vw, 5.6rem);
+  line-height: .96;
+}
+.order-spotlight h2 span { color: #ffcf62; }
+.order-art { position: relative; aspect-ratio: 1.25; }
+.order-art::before {
+  content: "";
+  position: absolute;
+  inset: 0 10%;
+  border-radius: 50%;
+  background: #ffbb36;
+}
+.order-art img {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 12px #350d0859);
+}
+.order-art img:first-child { width: 65%; right: -8%; top: -5%; }
+.order-art img:last-child { width: 80%; bottom: -5%; left: -5%; }
+.order-info { align-items: start; }
+.order-info summary::-webkit-details-marker { display: none; }
+@media (max-width: 767px) {
+  .craving-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .craving:first-child { grid-column: span 2; aspect-ratio: 1.75; }
+  .craving-name { font-size: clamp(.95rem, 4.4vw, 1.4rem); }
+  .order-spotlight .home-wrap, .order-info { grid-template-columns: 1fr; }
+  .order-spotlight h2 { font-size: clamp(2.45rem, 11vw, 4rem); }
+  .order-art { width: min(90%, 400px); margin-inline: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .storefront [data-scroll] { --enter: 1; --travel: .5; }
+  .storefront .chicken-hero img {
+    transform: scale(calc(1 + var(--travel) * .12));
+    transform-origin: right center;
+  }
+  .storefront .chicken-hero { overflow: hidden; }
+  .storefront .chicken-hero h1 { animation: headline-in .7s cubic-bezier(.2,.7,.2,1); }
+  .craving .dish-image {
+    transform: scale(calc(1.2 - var(--travel) * .2)) translateY(calc(3% - var(--travel) * 6%));
+  }
+  .craving:nth-child(2) img {
+    transform: rotate(calc(var(--travel) * 22deg - 12deg));
+  }
+  .food-strip > div { transform: translateX(calc(-55vw * var(--travel))); }
+  .order-art img:first-child {
+    transform: translate(calc(44% - var(--travel) * 82%), calc(15% - var(--travel) * 32%)) rotate(calc(28deg - var(--travel) * 42deg));
+  }
+  .order-art img:last-child {
+    transform: translateX(calc(var(--travel) * 72% - 38%)) rotate(calc(var(--travel) * 34deg - 22deg));
+  }
+  .home-title, .storefront #menu-heading, .storefront .dish-card, .order-info > div:last-child {
+    animation: none;
+    opacity: calc(.2 + var(--enter) * .8);
+    translate: 0 calc(60px - var(--enter) * 60px);
+  }
+  .storefront .dish-card:focus-visible { opacity: 1; translate: none; }
+}
+@keyframes headline-in {
+  from { opacity: .4; transform: translateY(30px); }
+}

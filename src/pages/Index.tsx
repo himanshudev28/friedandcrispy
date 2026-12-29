@@ -1,3 +1,5 @@
+import { useHomeScroll } from "@/hooks/use-home-scroll";
+import { Cravings, OrderGuide } from "@/components/HomeSections";
 import DishImage from "@/components/DishImage";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -14,7 +16,7 @@ const formatCategory = (category: string) => category.replaceAll("_", " ");
 const Index = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const { data: featuredItems = [] } = useQuery({
+  const { data: featuredItems = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["featured-menu"],
     queryFn: async () => {
       const { data, error } = await supabase.from("menu").select("*").limit(6);
@@ -31,6 +33,8 @@ const Index = () => {
       return data?.map(category => category.name) || [];
     },
   });
+
+  const main = useHomeScroll(featuredItems.length);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -67,8 +71,8 @@ const Index = () => {
         </nav>
       </header>
 
-      <main>
-        <section className="chicken-hero">
+      <main ref={main} className="storefront">
+        <section className="chicken-hero" data-scroll>
           <img src="/hero-bg.jpg" alt="Golden fried chicken with burgers and fries" />
           <div className="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <h1 className="font-mega">
@@ -89,7 +93,11 @@ const Index = () => {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8" aria-labelledby="menu-heading">
+        <Cravings />
+        <div className="food-strip" data-scroll aria-hidden="true">
+          <div className="font-stamp">{"Fried & Crispy   ✦   Gorakhpur   ✦   ".repeat(8)}</div>
+        </div>
+        <section data-scroll className="home-wrap" aria-labelledby="menu-heading">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
             <h2 id="menu-heading" className="font-mega text-[clamp(2rem,7vw,3.5rem)]">Explore the menu</h2>
             <Link to="/menu" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline">
@@ -109,10 +117,17 @@ const Index = () => {
             </ul>
           )}
 
+          {!featuredItems.length && (
+            <div className="mt-6 flex flex-wrap items-center gap-4" role="status">
+              {isLoading ? "Loading dishes…" : isError ? (
+                <>We couldn’t load the dishes. <button className="font-bold text-primary underline" onClick={() => refetch()}>Try again</button></>
+              ) : <a href="tel:+918005040580" className="underline">Call for today’s menu</a>}
+            </div>
+          )}
           {featuredItems.length > 0 && (
             <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
               {featuredItems.map(item => (
-                <li key={item.id} className="min-w-0">
+                <li key={item.id} className="min-w-0" data-scroll>
                   <Link
                     to={`/menu?${new URLSearchParams({ category: item.category, search: item.name })}`}
                     className="dish-card group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary"
@@ -134,6 +149,7 @@ const Index = () => {
             </ul>
           )}
         </section>
+        <OrderGuide />
       </main>
 
       <footer className="bg-[#211912] text-[#fff4e2]">
